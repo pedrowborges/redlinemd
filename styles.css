@@ -235,3 +235,6 @@ footer{padding-bottom:32px}
 @media(max-width:859px){.cost,.sample,.steps,.pricing,.trust,.faq{padding-block:64px}.steps,.pricing{padding-top:0}.tail{padding-bottom:64px}h1{font-size:clamp(42px,13vw,56px)}.plan.best p,.steps p{max-width:34em}}
 @media(max-width:359px){.bars i{width:max(4px,calc(var(--w)*.48))}.bars b{font-size:22px}.drop{grid-template-columns:1fr}}
 .top .btn{white-space:nowrap}@media(max-width:359px){.top .btn{padding:0 10px;font-size:14px}.top{gap:12px}}
+
+/* Concept note above the menu; scrolls away */
+.concept{background:var(--ink);color:#fff;font-size:14px;line-height:1.4;text-align:center;padding:8px 20px;text-wrap:balance}
