@@ -13,7 +13,8 @@
   const hero = $('.hero'), copy = $('.hero-copy'), paper = $('.hero .paper');
   const costHead = $('.cost h2');
   const tail = $('.tail'), inner = $('.tail .wrap'), ol = $('.tail ol'), lis = $$('.tail li');
-  const sheet = $('.sample .paper'), final = $('.final');
+  const sheet = $('#sample-paper'), final = $('.final');
+  const sample = $('.sample'), stage = $('.sample-stage'), cards = $$('.sample .card'), picks = $$('#picker button');
   const foil = $('.plan.best');
   const groups = ['.steps li', '.plan', '.trust-grid>div', '.seals-title', '.seals li', '.faq details', '.final .btn', '.final .hint'];
 
@@ -26,12 +27,14 @@
   let wait = 0;
   let items = [], words = [], bars = [], y = scrollY, frame = 0, lastH = 0, seenW = 0, seenH = 0;
   let on = false, vh = 0, wide = false, heroPin = false, pinned = false, max = 0;
+  let samplePin = false, smTop = 0, smLen = 1, head = 0;
   let heroH = 1, cTop = 0, tTop = 0, tH = 0, sTop = 0, fTop = 0, pTop = 0, lean = 0;
 
   const top = e => { let t = 0; for (; e; e = e.offsetParent) t += e.offsetTop; return t; };
 
   function reset() {
-    root.classList.remove('motion', 'hero-pin', 'tail-pin');
+    root.classList.remove('motion', 'hero-pin', 'tail-pin', 'sample-pin');
+    sample.style.height = ''; for (const c of cards) for (const v of ['--o', '--s', '--n', '--r']) c.style.removeProperty(v);
     foil.style.removeProperty('--foil'); inner.style.top = ''; hero.style.minHeight = '';
     const all = [copy, paper, costHead, sheet, inner, ...lis, ...words.map(w => w.e),
       ...items.map(i => i.e), ...bars.flatMap(b => [b.bar, b.label])];
@@ -48,7 +51,7 @@
     wide = innerWidth >= 860;
     root.classList.add('motion');
 
-    const head = $('.top').offsetHeight;
+    head = $('.top').offsetHeight;
     // Whole pixels, so the section sliding over the pinned hero leaves no hairline.
     hero.style.minHeight = Math.ceil(hero.getBoundingClientRect().height) + 'px';
     heroH = hero.offsetHeight; heroPin = wide && heroH + head <= vh;
@@ -57,6 +60,15 @@
     if (pinned) inner.style.top = Math.round((vh + head - innerH - (wide ? 0 : 80)) / 2) + 'px';
     root.classList.toggle('tail-pin', pinned);
 
+    // Sample review: pin the stage and give each clause about one screen of scroll.
+    // Measure the stage as it looks pinned (cards overlapped), then keep or drop the pin.
+    root.classList.add('sample-pin');
+    samplePin = wide && stage.offsetHeight <= vh - head;
+    if (!samplePin) root.classList.remove('sample-pin');
+    if (samplePin) {
+      sample.style.height = Math.round(vh * (cards.length * .85 + .6)) + 'px';
+      smTop = top(sample) - head; smLen = sample.offsetHeight - (vh - head);
+    }
     max = root.scrollHeight - vh;
     cTop = top(costHead); tTop = top(tail); tH = tail.offsetHeight; sTop = top(sheet); fTop = top(final); pTop = top(foil);
     words = heads.flatMap(h => {
@@ -116,8 +128,21 @@
     }
     // Foil: the light crosses as the plan moves up the screen, and follows the pointer.
     foil.style.setProperty('--foil', clamp(span(y, pTop - vh, pTop) + lean, -.2, 1.2));
-    const s = out(span(y, sTop - vh, sTop - vh * .3));
-    sheet.style.transform = `perspective(1400px) translateY(${(1 - s) * 90}px) rotateX(${(1 - s) * (wide ? 34 : 18)}deg) scale(${.86 + .14 * s})`;
+    if (samplePin) {
+      const s = out(span(y, sTop - vh, sTop - vh * .3));
+      sheet.style.transform = `perspective(1400px) translateY(${(1 - s) * 90}px) rotateX(${(1 - s) * 30}deg) scale(${.88 + .12 * s})`;
+      // Each clause gets an equal share of the pinned scroll: strike, then insert, then the reason.
+      const k = clamp((y - smTop) / smLen) * cards.length, cur = Math.min(cards.length - 1, Math.floor(k));
+      cards.forEach((c, i) => {
+        const f = i < cur ? 1 : i > cur ? 0 : k - i;
+        const o = i === cur ? (i ? out(clamp(f / .1)) : 1) : i === cur - 1 ? 1 - out(clamp((k - cur) / .1)) : 0;
+        c.style.setProperty('--o', o);
+        c.style.setProperty('--s', out(span(f, .1, .38)));
+        c.style.setProperty('--n', out(span(f, .38, .52)));
+        c.style.setProperty('--r', out(span(f, .52, .66)));
+      });
+      picks.forEach((b, i) => b.classList.toggle('on', i === cur));
+    }
     final.style.setProperty('--f', out(span(y, Math.min(fTop - vh * .95, max - vh * .5), Math.min(fTop - vh * .3, max))));
   }
 
@@ -135,6 +160,11 @@
     if (e.pointerType !== 'mouse' || !on) return;
     const b = foil.getBoundingClientRect();
     lean = ((e.clientX - b.left) / b.width - .5) * .7; draw();
+  });
+  // The list jumps to that clause's moment in the scroll.
+  $('#picker').addEventListener('click', e => {
+    const i = +e.target.dataset.i;
+    if (samplePin && e.target.dataset.i) scrollTo({ top: smTop + smLen * (i + .7) / cards.length, behavior: 'smooth' });
   });
   addEventListener('scroll', kick, { passive: true });
   // Ignore the small height changes of a phone's address bar.

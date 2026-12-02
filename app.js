@@ -7,12 +7,18 @@ const P=[{id:'both',n:'Financial Analysis + Redline Report',p:199,d:'Everything.
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const r=document.documentElement;$('#live').classList.add('anim');r.classList.add('enter');setTimeout(()=>r.classList.remove('enter'),2200)}
 
-let cur=0,view='after';
-$('#picker').innerHTML=C.map((c,i)=>`<button data-i="${i}">${c.n}</button>`).join('');
-function sample(){const c=C[cur];$$('#picker button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));$$('.toggle button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
- $('#sample-paper').innerHTML=`<div class="${view}"><h3>${c.t}</h3><p class="clause">${c.h}</p><div class="risk"><b>${view==='before'?c.r:'Why we changed it'}</b>${c.w}</div></div>`}
-$('#picker').onclick=e=>{if(e.target.dataset.i){cur=+e.target.dataset.i;sample()}};
-$('.toggle').onclick=e=>{if(e.target.dataset.view){view=e.target.dataset.view;sample()}};sample();
+// Sample review: every clause shows its redline. Scrolling plays each edit (motion.js on wide screens,
+// an observer on phones); with reduced motion the finished redlines simply show.
+$('#picker').innerHTML=C.map((c,i)=>`<button data-i="${i}" tabindex="-1">${c.n}</button>`).join('');
+$('#sample-paper').innerHTML=C.map((c,i)=>`<article class="paper card" data-i="${i}"><h3>${c.t}</h3><p class="clause">${c.h}</p><div class="risk"><b>Why we changed it</b>${c.w}</div></article>`).join('');
+// Phones: the cards are a swipe carousel, with dots that follow and can be tapped.
+{const cs=$('#sample-paper'),cards=$$('.sample .card'),dots=document.createElement('div');dots.className='dots';
+ dots.innerHTML=C.map((c,i)=>`<button aria-label="${c.n}" data-i="${i}"></button>`).join('');cs.after(dots);
+ const at=()=>{const i=Math.round(cs.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft||1));dots.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===i))};
+ cs.addEventListener('scroll',at,{passive:true});at();
+ dots.onclick=e=>{const i=e.target.dataset.i;if(i!=null)cs.scrollTo({left:cards[+i].offsetLeft-cards[0].offsetLeft,behavior:'smooth'})}}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.replace('pending','play');io.unobserve(e.target)}}),{threshold:.7});
+ $$('.sample .card').forEach(c=>{c.classList.add('pending');io.observe(c)})}
 $('#plans').innerHTML=P.map(p=>`<div class="plan ${p.id==='both'?'best':''}"><b>${p.n}</b><span class="price">$${p.p}</span><p>${p.d}</p><button class="btn small" data-start="${p.id}">Start free scan</button></div>`).join('');
 
 const S={files:[],email:'',plan:'both'},dlg=$('#flow'),box=$('#step');let timer;
