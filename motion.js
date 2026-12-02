@@ -166,6 +166,14 @@
     const i = +e.target.dataset.i;
     if (samplePin && e.target.dataset.i) scrollTo({ top: smTop + smLen * (i + .7) / cards.length, behavior: 'smooth' });
   });
+  // Links to the sample review land where the first clause is fully shown, edit and reason included.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#sample"]');
+    if (!a || !samplePin) return;
+    e.preventDefault();
+    history.pushState(null, '', '#sample');
+    scrollTo({ top: smTop + smLen * .7 / cards.length, behavior: 'smooth' });
+  });
   addEventListener('scroll', kick, { passive: true });
   // Ignore the small height changes of a phone's address bar.
   addEventListener('resize', () => { if (innerWidth !== seenW || Math.abs(innerHeight - seenH) > 130) measure(); });

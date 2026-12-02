@@ -273,9 +273,9 @@ footer{padding-bottom:32px}
 .pending ins,.pending .risk{opacity:0}
 .play del{color:inherit;text-decoration:none;background:linear-gradient(var(--red),var(--red)) 0 56%/0 2px no-repeat;animation:strike .5s .15s forwards}
 .play ins{opacity:0;animation:show .4s .7s forwards}.play .risk{opacity:0;animation:show .4s 1.1s forwards}
-@media(min-width:860px){.sample-grid{grid-template-columns:260px 1fr;gap:56px}.cards{margin-top:0}}
+@media(min-width:860px){.sample-pin .sample-grid{grid-template-columns:260px 1fr;gap:56px}.sample-pin .cards{margin-top:0}html:not(.sample-pin) .cards{grid-template-columns:1fr 1fr}}
 .sample-pin .sample{padding-block:0}
-.sample-pin .sample-stage{position:sticky;top:var(--head);min-height:calc(100vh - var(--head));display:flex;flex-direction:column;justify-content:center;padding-block:40px}
+.sample-pin .sample-stage{position:sticky;top:var(--head);min-height:calc(100vh - var(--head));display:flex;flex-direction:column;justify-content:center;padding-block:20px}
 .sample-pin .sample .picker{display:block}
 .sample-pin .picker button{cursor:pointer;transition:color .25s}
 .sample-pin .picker button.on{color:var(--ink);font-weight:700;border-color:var(--ink);box-shadow:inset 0 2px var(--ink)}
@@ -301,3 +301,14 @@ footer{padding-bottom:32px}
 .top nav a{position:relative}
 .top nav a:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:4px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s cubic-bezier(.3,.7,.2,1)}
 .top nav a:hover:after,.top nav a:focus-visible:after{transform:none}
+
+/* Sample review when it can't pin (short desktop screens): two full-width columns */
+@media(min-width:860px){html:not(.sample-pin) .sample-grid{display:block;margin-top:32px}}
+/* Keep the pinned tail photo inside its own section */
+.tail-pin .tail{overflow:clip}
+
+/* Phones: the hero's dark fade continues behind the card, so the white card stands out */
+@media(max-width:859px){
+.hero{background:var(--ink)}
+.hero .hero-photo+.paper{margin:8px -20px 40px 0}
+}
