@@ -239,3 +239,4 @@ footer{padding-bottom:32px}
 /* Concept note above the menu; scrolls away */
 .concept{background:var(--ink);color:#fff;font-size:14px;line-height:1.4;text-align:center;padding:8px 20px;text-wrap:balance}
 #step .file{overflow-wrap:anywhere}
+@media(min-width:860px){.top{display:grid;grid-template-columns:1fr auto 1fr}.top nav{margin:0;justify-self:center}.top .btn{justify-self:end}}
